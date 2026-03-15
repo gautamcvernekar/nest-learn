@@ -1,26 +1,35 @@
 import { Injectable } from '@nestjs/common';
-import { CreateReservationDto } from './reservations/dto/create-reservation.dto';
-import { UpdateReservationDto } from './reservations/dto/update-reservation.dto';
+import { CreateReservationDto } from './reservations/dto/create-reservation.model';
+import { UpdateReservationDto } from './reservations/dto/update-reservation.model';
+import { ReservationsRepository } from './reservations.repository';
 
 @Injectable()
 export class ReservationsService {
+
+  constructor(private readonly reserRepo: ReservationsRepository) {
+
+  }
   create(createReservationDto: CreateReservationDto) {
-    return 'This action adds a new reservation';
+    return this.reserRepo.create({
+      ...createReservationDto,
+      timestamp: new Date(),
+      userId: '123'
+    })
   }
 
   findAll() {
-    return `This action returns all reservations`;
+    return this.reserRepo.find({})
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} reservation`;
+  findOne(id: string) {
+    return this.reserRepo.findOne({ _id: id })
   }
 
-  update(id: number, updateReservationDto: UpdateReservationDto) {
-    return `This action updates a #${id} reservation`;
+  update(id: string, updateReservationDto: UpdateReservationDto) {
+    return this.reserRepo.findOneAndUpdate({ _id: id }, { $set: updateReservationDto })
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} reservation`;
+  remove(id: string) {
+    return this.reserRepo.findOneAndDelete({ _id: id })
   }
 }

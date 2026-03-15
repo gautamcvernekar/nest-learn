@@ -1,4 +1,4 @@
-import { _QueryFilter, Model, Types } from "mongoose";
+import { _QueryFilter, Model, Types, UpdateQuery } from "mongoose";
 import { AbstractDocument } from "./abstract.schema";
 import { Logger, NotFoundException } from "@nestjs/common";
 
@@ -16,7 +16,31 @@ export abstract class AbstractRepository<T extends AbstractDocument> {
     async findOne(filterQuery: _QueryFilter<T>): Promise<T> {
         const document = await this.model.findOne(filterQuery).lean<T>(true)
         if (!document) {
-            this.logger.warn('Document wa not found with filterQuery', filterQuery)
+            this.logger.warn('Document was not found with filterQuery', filterQuery)
+            throw new NotFoundException('Document was not found')
+        }
+        return document
+    }
+    async findOneAndUpdate(filterQuery: _QueryFilter<T>, updateQuery: UpdateQuery<T>): Promise<T> {
+        const document = await this.model.findOneAndUpdate(filterQuery, updateQuery, { new: true }).lean<T>(true)
+        if (!document) {
+            this.logger.warn('Document was not found with filterQuery', filterQuery)
+            throw new NotFoundException('Document was not found')
+        }
+        return document
+    }
+    async find(filterQuery: _QueryFilter<T>): Promise<T[]> {
+        const documents = await this.model.find(filterQuery).lean<T[]>(true)
+        if (!documents) {
+            this.logger.warn('Document was not found with filterQuery', filterQuery)
+            throw new NotFoundException('Document was not found')
+        }
+        return documents
+    }
+    async findOneAndDelete(filterQuery: _QueryFilter<T>): Promise<T> {
+        const document = await this.model.findByIdAndDelete(filterQuery).lean<T>(true)
+        if (!document) {
+            this.logger.warn('Document was not found with filterQuery', filterQuery)
             throw new NotFoundException('Document was not found')
         }
         return document
